@@ -2,6 +2,26 @@
 
 > 本地优先的浏览器图片压缩与封面制作工作台（Manifest V3）。所有压缩、裁切与水印处理均在浏览器本地完成，**不上传服务器、不收集任何数据**。
 
+## 界面预览
+
+**完整工作台 —— 原图 / 压缩图拖拽对比、Auto 智能择优、批量队列**
+
+![SlimShade 工作台主界面](screenshots/workbench-auto.png)
+
+**16:9 封面裁切 + 文字水印（右下角），队列多图批量处理**
+
+![封面裁切与文字水印](screenshots/workbench-cover-watermark.png)
+
+**深色主题**
+
+![深色主题工作台](screenshots/workbench-dark.png)
+
+**工具栏弹窗 —— 拖入 / 粘贴即压缩**
+
+| 待处理 | 压缩结果（619 KB → 13.5 KB，节省 97.8%） |
+| :---: | :---: |
+| ![弹窗初始状态](screenshots/popup.png) | ![弹窗压缩结果](screenshots/popup-result.png) |
+
 ## 安装方法（开发者模式加载）
 
 两种方式任选其一：
