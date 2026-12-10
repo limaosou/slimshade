@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlimShade 瘦影 · 本地图片压缩工作台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="brand-title">SlimShade 瘦影</span>
+            <span class="badge-soft">Chrome 扩展 · 本地处理</span>
+          </div>
+          <div class="brand-sub">智能择优 · 原图对比 · 封面裁切 · 文字水印 · 批量打包</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="accent-pills">
+          <button type="button" data-set-accent="green" title="经典绿" class="accent-dot active" style="background:#10b981;"></button>
+          <button type="button" data-set-accent="blue" title="海空蓝" class="accent-dot" style="background:#3b82f6;"></button>
+          <button type="button" data-set-accent="violet" title="紫灰调" class="accent-dot" style="background:#8b5cf6;"></button>
+        </div>
+        <button type="button" id="toggleFloatingBtn" class="btn btn-outline btn-sm">悬浮窗</button>
+        <button type="button" id="toggleThemeBtn" class="btn btn-icon" title="切换深浅色">◐</button>
+        <label class="btn btn-primary btn-sm">
+          <span>+ 添加图片</span>
+          <input id="fileInput" type="file" accept="image/*" multiple class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <section style="display:flex;flex-direction:column;gap:16px;min-width:0;">
+      <div id="dropZone" class="card">
+        <div class="card-head">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <strong id="activeFileName" style="font-size:13px;">加载中...</strong>
+            <span id="activeAlphaBadge" class="badge-soft hidden">含透明通道</span>
+            <span id="activeFormatBadge" class="badge-soft">—</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:12px;">
+            <span>原图: <strong id="statOriginalSize">—</strong></span>
+            <span>→</span>
+            <span>压缩后: <strong id="statCompressedSize" class="accent-text">—</strong></span>
+            <span id="statSavings" class="badge-soft">—</span>
+            <span id="statDimensions" style="color:var(--text-muted);font-size:11px;">—</span>
+          </div>
+        </div>
+
+        <div id="previewStage" class="stage checkerboard">
+          <div id="emptyState" style="text-align:center;padding:24px;">
+            <div style="font-size:14px;font-weight:600;margin-bottom:6px;">拖入图片、点击添加，或 Ctrl+V 粘贴</div>
+            <div style="font-size:12px;color:var(--text-muted);">也可在网页图片上右键选择「用 SlimShade 瘦影压缩此图片」</div>
+          </div>
+
+          <div id="compareContainer" class="compare-wrap hidden">
+            <img id="compressedImg" alt="压缩后" />
+            <div id="originalOverlay" class="overlay-orig" style="clip-path:inset(0 50% 0 0);">
+              <img id="originalImg" alt="原图" />
+            </div>
+            <span class="stage-tag left">原图</span>
+            <span id="compressedLabel" class="stage-tag right">压缩后</span>
+            <div id="splitLine" class="split-line" style="left:50%;">
+              <div class="split-handle">⇄</div>
+            </div>
+          </div>
+
+          <div id="dragOverlay" class="drag-overlay hidden">松开鼠标立即本地压缩</div>
+        </div>
+
+        <div class="card-foot">
+          <span style="font-size:11px;color:var(--text-muted);">支持 Ctrl+V 粘贴剪贴板图片</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="shrinkMoreBtn" class="btn btn-outline btn-sm">继续缩小</button>
+            <button type="button" id="copyImageBtn" class="btn btn-outline btn-sm">复制结果</button>
+            <button type="button" id="downloadSingleBtn" class="btn btn-primary btn-sm">下载当前</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-size:13px;">处理队列</strong>
+            <span id="queueCount" class="badge-soft">0</span>
+            <span id="totalSavedBadge" style="font-size:12px;color:var(--accent);font-weight:600;"></span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="recompressAllBtn" class="btn btn-outline btn-sm">应用参数到全部</button>
+            <button type="button" id="downloadZipBtn" class="btn btn-primary btn-sm">打包下载 ZIP</button>
+            <button type="button" id="clearQueueBtn" class="btn btn-outline btn-sm">清空</button>
+          </div>
+        </div>
+        <div id="queueList" class="queue-list"></div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card sidebar">
+        <div class="section-block">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="section-label">输出格式 · 智能择优</span>
+            <span style="font-size:11px;color:var(--text-muted);">透明图跳过 JPEG</span>
+          </div>
+          <div class="seg-group">
+            <button type="button" data-format="auto" class="seg-btn active">Auto</button>
+            <button type="button" data-format="webp" class="seg-btn">WebP</button>
+            <button type="button" data-format="jpeg" class="seg-btn">JPEG</button>
+            <button type="button" data-format="png" class="seg-btn">PNG</button>
+          </div>
+          <div id="autoCandidateInfo" style="font-size:11px;color:var(--text-muted);"></div>
+        </div>
+
+        <div class="section-block">
+          <div style="display:flex;justify-content:space-between;">
+            <label for="qualityRange" class="section-label">画质等级</label>
+            <strong id="qualityVal" class="accent-text" style="font-size:12px;">82%</strong>
+          </div>
+          <input id="qualityRange" type="range" min="10" max="100" value="82" />
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <label for="targetSizeInput" style="font-size:12px;color:var(--text-muted);">目标体积 (KB)</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="targetSizeInput" type="number" min="5" max="20480" placeholder="不限" class="input" style="width:90px;" />
+              <button type="button" id="clearTargetSizeBtn" class="btn btn-outline btn-sm">重置</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div style="display:flex;justify-content:space-between;">
+            <span class="section-label">尺寸缩放 & 封面裁切</span>
+            <span id="scaleVal" style="font-size:12px;font-weight:600;">100%</span>
+          </div>
+          <div class="scale-group">
+            <button type="button" data-scale="1" class="scale-btn active">100%</button>
+            <button type="button" data-scale="0.75" class="scale-btn">75%</button>
+            <button type="button" data-scale="0.5" class="scale-btn">50%</button>
+            <button type="button" data-scale="0.25" class="scale-btn">25%</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="maxWidthInput" style="display:block;font-size:11px;color:var(--text-muted);margin-bottom:4px;">最大宽度 (px)</label>
+              <input id="maxWidthInput" type="number" min="16" max="8000" placeholder="自动" class="input" />
+            </div>
+            <div>
+              <label for="coverPresetSelect" style="display:block;font-size:11px;color:var(--text-muted);margin-bottom:4px;">封面比例预设</label>
+              <select id="coverPresetSelect" class="select">
+                <option value="none">原始比例</option>
+                <option value="16:9">16:9 横版封面</option>
+                <option value="4:3">4:3 演示文稿</option>
+                <option value="1:1">1:1 方形头像</option>
+                <option value="3:4">3:4 图文封面</option>
+                <option value="9:16">9:16 竖屏海报</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label for="watermarkToggle" class="section-label">文字水印</label>
+            <input id="watermarkToggle" type="checkbox" />
+          </div>
+          <div id="watermarkControls" style="display:flex;flex-direction:column;gap:8px;opacity:0.5;pointer-events:none;">
+            <input id="watermarkText" type="text" value="SlimShade 瘦影" placeholder="输入水印文字" class="input" />
+            <div class="grid-2">
+              <select id="watermarkPos" class="select">
+                <option value="br">右下角</option>
+                <option value="center">居中</option>
+                <option value="tile">平铺斜纹</option>
+              </select>
+              <div>
+                <div style="font-size:11px;color:var(--text-muted);">透明度 <span id="watermarkOpacityVal">45%</span></div>
+                <input id="watermarkOpacity" type="range" min="10" max="90" value="45" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <label for="namingPattern" class="section-label">导出命名规则</label>
+          <select id="namingPattern" class="select">
+            <option value="{name}_slim.{ext}">原文件名_slim.后缀</option>
+            <option value="{name}_{w}x{h}.{ext}">原文件名_宽x高.后缀</option>
+            <option value="{name}.{ext}">保持原文件名.后缀</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="floatingWin" class="floating-win hidden">
+    <div id="floatingHeader" class="floating-head">
+      <span>悬浮结果窗</span>
+      <button type="button" id="closeFloatingBtn" class="btn btn-outline btn-sm">✕</button>
+    </div>
+    <div class="floating-stage checkerboard">
+      <img id="floatingImg" alt="悬浮预览" />
+      <div class="floating-pill">
+        <div id="floatingSizes">— → —</div>
+        <strong id="floatingSavings" class="accent-text">节省 —</strong>
+      </div>
+    </div>
+    <div style="padding:8px;display:flex;gap:4px;border-top:1px solid var(--border);">
+      <button type="button" data-format="auto" class="seg-btn active">Auto</button>
+      <button type="button" data-format="webp" class="seg-btn">WebP</button>
+      <button type="button" data-format="jpeg" class="seg-btn">JPEG</button>
+      <button type="button" data-format="png" class="seg-btn">PNG</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="workbench.js"></script>
+</body>
+</html>

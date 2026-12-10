@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>SlimShade 瘦影</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="popup-body">
+  <div class="popup-wrap">
+    <div class="popup-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">SlimShade 瘦影</div>
+          <div class="brand-sub">本地快速压缩 · 不上传服务器</div>
+        </div>
+      </div>
+      <button type="button" id="openWorkbenchBtn" class="btn btn-primary btn-sm">完整工作台</button>
+    </div>
+
+    <label id="popupDrop" class="popup-drop">
+      <input id="popupFileInput" type="file" accept="image/*" class="hidden" />
+      <div id="popupEmpty" class="popup-empty">
+        <div class="empty-title">点击选图、拖入或 Ctrl+V 粘贴</div>
+        <div class="empty-sub">自动对比 WebP / JPEG / PNG 并选择最小体积</div>
+      </div>
+      <div id="popupResult" class="popup-result hidden">
+        <img id="popupPreviewImg" alt="预览" class="popup-preview checkerboard" />
+        <div class="popup-stats">
+          <span id="popupSizeText">— → —</span>
+          <strong id="popupSaveText" class="accent-text">—</strong>
+        </div>
+        <div class="popup-actions">
+          <button type="button" id="popupCopyBtn" class="btn btn-outline btn-sm">复制</button>
+          <button type="button" id="popupDownloadBtn" class="btn btn-primary btn-sm">下载结果</button>
+        </div>
+      </div>
+    </label>
+
+    <div id="popupToast" class="popup-toast hidden"></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

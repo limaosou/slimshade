@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "SlimShade 瘦影",
+  "short_name": "SlimShade",
+  "version": "1.0.0",
+  "description": "本地优先的浏览器图片压缩与封面制作工作台：智能择优（WebP/JPEG/PNG）、原图对比、目标体积、封面裁切、文字水印、批量打包与右键快速压缩。",
+  "permissions": [
+    "contextMenus",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "SlimShade 瘦影",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
